@@ -19,7 +19,15 @@ param(
 )
 
 $journal = Join-Path $env:TEMP 'Diaporama.log'
-function Log($m) { "$(Get-Date -Format s) [veille] $m" | Out-File $journal -Append -Encoding utf8 }
+function Log($m) {
+    # Les deux scripts s'executent en parallele a l'ouverture de session et
+    # partagent ce journal : on reessaie si le fichier est momentanement verrouille.
+    $ligne = "$(Get-Date -Format s) [veille] $m"
+    for ($i = 0; $i -lt 10; $i++) {
+        try { [IO.File]::AppendAllText($journal, $ligne + "`r`n"); return }
+        catch { Start-Sleep -Milliseconds 200 }
+    }
+}
 
 if (-not (Test-Path $Dossier)) { Log "ERREUR dossier introuvable : $Dossier"; exit 1 }
 
