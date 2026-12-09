@@ -202,7 +202,7 @@ Rien n'est à faire sur les postes :
 2. **Réglages utilisateur** : écrits à l'ouverture de session et à chaque actualisation des GPO utilisateur.
 3. **Diaporamas** : l'Explorateur les lance à l'ouverture de session.
 
-**Cas d'un nouveau profil** (première connexion d'un utilisateur sur un poste) : lors de cette toute première session, l'écran de veille peut ne pas se déclencher, car Windows démarre sa minuterie avant que les paramètres GPO ne soient écrits. Tout est en place dès la **connexion suivante**. Les utilisateurs qui ont déjà un profil ne sont pas concernés.
+**Cas d'un nouveau profil** (première connexion d'un utilisateur sur un poste) : lors de cette toute première session, **ni le fond d'écran ni l'écran de veille ne défilent**. L'Explorateur lit les réglages du diaporama au tout début de la session, avant que les préférences GPO ne les aient écrits dans ce profil neuf. Tout est en place dès la **connexion suivante**. Les utilisateurs qui ont déjà un profil sur le poste ne sont pas concernés : les valeurs sont déjà écrites quand ils ouvrent leur session.
 
 Points à faire constater sur un poste pilote (retour dans le ticket) :
 
@@ -261,6 +261,7 @@ Si PowerShell est disponible sur ce poste modèle, les scripts du dossier [`scri
 | Image fixe qui revient | Une GPO impose « Papier peint du Bureau » | `gpresult /h rapport.html` : repérer la GPO gagnante et passer ce paramètre à Non configuré. |
 | Le fond ne défile pas | `slideshow.ini` absent ou valeur incorrecte | Vérifier le fichier `%APPDATA%\Microsoft\Windows\Themes\slideshow.ini` et sa ligne `ImagesRootPIDL` ; vérifier que la valeur a été collée sans modification. Fermer et rouvrir la session. |
 | Le fond défile trop vite ou trop lentement | `Interval` saisi en hexadécimal | Rouvrir l'élément Registre, cocher Décimal, ressaisir la valeur en millisecondes. |
+| Rien ne défile à la première connexion d'un utilisateur | Comportement normal pour un nouveau profil (section 7) | Fermer et rouvrir la session. |
 | L'écran de veille ne se lance pas | Première session d'un nouveau profil, ou activité détectée | Fermer et rouvrir la session ; vérifier `HKCU\Software\Policies\Microsoft\Windows\Control Panel\Desktop` (`SCRNSAVE.EXE`, `ScreenSaveTimeOut`). |
 | L'écran de veille affiche d'autres images | `EncryptedPIDL` incorrect, ou dossier local absent | Lancer `C:\Windows\System32\PhotoScreensaver.scr /s` pour un aperçu ; vérifier la valeur et la présence des images dans le dossier local. |
 | Rien ne fonctionne sur une autre version de Windows | Format des valeurs codées différent | Régénérer les valeurs sur un poste de cette version (section 8). |
