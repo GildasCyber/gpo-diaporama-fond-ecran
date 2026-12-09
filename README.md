@@ -130,13 +130,15 @@ NETLOGON est un partage présent sur chaque contrôleur de domaine, répliqué a
 
 Dans la console **Gestion des stratégies de groupe** (GPMC), modifier une GPO liée à l'OU des **postes de travail** (ou en créer une : clic droit sur l'OU > « Créer un objet GPO dans ce domaine, et le lier ici »). La copie se fait côté ordinateur car elle s'exécute avec le compte SYSTEM, qui a le droit d'écrire dans `C:\ProgramData`.
 
-**Configuration ordinateur > Préférences > Paramètres Windows > Fichiers > Nouveau > Fichier** — créer trois éléments, tous en action **Mettre à jour** :
+**Configuration ordinateur > Préférences > Paramètres Windows > Fichiers > Nouveau > Fichier** — créer trois éléments, tous en action **Remplacer** :
 
 | Élément | Source | Destination |
 |---|---|---|
 | 1. Images | `\\<domaine>\NETLOGON\FondsEcran\*` | `C:\ProgramData\Diaporama\FondsEcran` |
 | 2. Script fond d'écran | `\\<domaine>\NETLOGON\Scripts\Set-DiaporamaFondEcran.ps1` | `C:\ProgramData\Diaporama\Scripts\Set-DiaporamaFondEcran.ps1` |
 | 3. Script écran de veille | `\\<domaine>\NETLOGON\Scripts\Set-DiaporamaEcranVeille.ps1` | `C:\ProgramData\Diaporama\Scripts\Set-DiaporamaEcranVeille.ps1` |
+
+> **Pourquoi « Remplacer » et non « Mettre à jour » :** « Mettre à jour » crée le fichier s'il est absent, mais ne réécrit pas un fichier déjà présent sur le poste. Une nouvelle version d'un script, ou une image modifiée sous le même nom, ne serait alors jamais redistribuée. « Remplacer » recopie les fichiers à chaque actualisation des GPO.
 
 **Configuration ordinateur > Stratégies > Modèles d'administration > Système > Stratégie de groupe** :
 
@@ -265,7 +267,7 @@ Les deux scripts tiennent un petit journal texte. Il n'est pas créé par Window
 
 ### Changer ou ajouter des images
 
-Déposer les nouvelles images dans `\\<domaine>\NETLOGON\FondsEcran\` (PowerShell administrateur). Elles sont copiées sur les postes à la prochaine actualisation des GPO ordinateur. Pour retirer une image des postes, la supprimer du partage **et** ajouter un élément « Fichiers » en action **Supprimer** (l'action « Mettre à jour » ne supprime jamais les fichiers locaux).
+Déposer les nouvelles images dans `\\<domaine>\NETLOGON\FondsEcran\` (PowerShell administrateur). Elles sont copiées sur les postes à la prochaine actualisation des GPO ordinateur (une image modifiée sous le même nom est elle aussi recopiée, grâce à l'action « Remplacer »). Pour retirer une image des postes, la supprimer du partage **et** ajouter un élément « Fichiers » en action **Supprimer** : la copie ne supprime jamais les fichiers locaux absents du partage.
 
 ### Modifier l'intervalle ou le délai
 
