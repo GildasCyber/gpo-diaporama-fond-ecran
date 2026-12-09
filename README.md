@@ -4,6 +4,8 @@ Mode opératoire pour faire défiler en boucle une série d'images sur les poste
 
 Le résultat s'applique aux postes à la prochaine ouverture de session des utilisateurs. Testé sur Windows 11 (24H2/25H2), domaine Windows Server 2025.
 
+> **PowerShell bloqué sur les postes ?** Une variante **sans aucun script**, uniquement par préférences GPO, est décrite dans [SANS-SCRIPT.md](SANS-SCRIPT.md).
+
 > **Droits requis :** un compte disposant des droits administrateur du domaine (ou délégués) pour écrire dans le partage de dépôt (NETLOGON par défaut), créer ou modifier des GPO, et les lier aux OU.
 
 ## Sommaire
