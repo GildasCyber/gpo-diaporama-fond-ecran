@@ -214,21 +214,43 @@ Points à faire constater sur un poste pilote (retour dans le ticket) :
 
 ## 8. Régénérer les valeurs codées (autre chemin, autre version de Windows)
 
-À faire **une seule fois**, sur **un** poste modèle représentatif du parc, avec un compte utilisateur standard, après application de la GPO ordinateur (les images doivent être présentes dans le dossier local). Aucune commande n'est nécessaire.
+### À quoi sert cette section
 
-**Fond d'écran (`ImagesRootPIDL`)**
+Les deux valeurs codées sont fabriquées par Windows lui-même : personne ne sait les écrire à la main. Windows ne les crée qu'au moment où quelqu'un règle un diaporama sur un poste. Pour les obtenir, on fait donc ce réglage **une fois, à la main**, sur un poste, puis on va lire ce que Windows a écrit et on le recopie dans la GPO, qui le distribue ensuite à tous les postes.
 
-1. Paramètres > Personnalisation > Arrière-plan : choisir **Diaporama**, puis **Parcourir** et sélectionner le dossier local des images (ex. `C:\ProgramData\Diaporama\FondsEcran`).
-2. Ouvrir `%APPDATA%\Microsoft\Windows\Themes\slideshow.ini` avec le Bloc-notes et copier la valeur après `ImagesRootPIDL=`.
+**Quand le faire :** normalement jamais, puisque les valeurs pour `C:\ProgramData\Diaporama\FondsEcran` sont fournies en [section 3](#3-prérequis-et-valeurs-de-référence). Ce relevé n'est nécessaire que si le dossier des images est différent, ou si le parc utilise une autre version de Windows (Windows 10 par exemple).
 
-**Écran de veille (`EncryptedPIDL`)**
+### Avant de commencer
 
-1. Panneau de configuration > Personnalisation > Écran de veille (ou `control desk.cpl,,@screensaver`) : choisir **Photos**, cliquer sur **Paramètres**, puis **Parcourir** et sélectionner le même dossier ; enregistrer.
-2. Ouvrir l'Éditeur du Registre (`regedit`), aller à `HKEY_CURRENT_USER\Software\Microsoft\Windows Photo Viewer\Slideshow\Screensaver`, double-cliquer sur `EncryptedPIDL` et copier la valeur.
+- **Compte à utiliser** : ouvrir la session avec un compte qui ne reçoit **pas** la GPO utilisateur du diaporama (par exemple le compte administrateur local du poste). Sinon, les réglages d'arrière-plan et d'écran de veille sont grisés et rien ne peut être choisi.
+- **Images présentes** : vérifier que le dossier local des images (ex. `C:\ProgramData\Diaporama\FondsEcran`) existe et contient les images ; c'est la GPO ordinateur (étape 2) qui les copie.
+- **Afficher les dossiers cachés** : `ProgramData` est un dossier caché. Ouvrir l'Explorateur de fichiers, puis **Affichage > Afficher > Éléments masqués**.
 
-Si les paramètres d'arrière-plan sont déjà grisés par la GPO sur ce poste, utiliser un compte non soumis à la GPO utilisateur, ou faire le relevé avant de lier la GPO.
+### Partie A : valeur du fond d'écran (`ImagesRootPIDL`)
 
-Les scripts du dossier [`scripts/`](scripts/) du dépôt font la même chose automatiquement, si PowerShell est disponible sur le poste modèle.
+1. Clic droit sur le Bureau > **Personnaliser** > **Arrière-plan**.
+2. Dans « Personnaliser votre arrière-plan », choisir **Diaporama**.
+3. Cliquer sur **Parcourir**. Dans la fenêtre qui s'ouvre, taper `C:\ProgramData\Diaporama` dans la barre d'adresse puis Entrée ; cliquer une fois sur **FondsEcran**, puis sur **Choisir ce dossier**.
+4. **Windows + R**, taper `notepad %APPDATA%\Microsoft\Windows\Themes\slideshow.ini`, Entrée.
+5. Le Bloc-notes affiche une ligne `ImagesRootPIDL=...` : copier **tout ce qui suit le signe `=`**. C'est la valeur du fond d'écran.
+
+### Partie B : valeur de l'écran de veille (`EncryptedPIDL`)
+
+1. **Windows + R**, taper `control desk.cpl,,@screensaver`, Entrée : la fenêtre « Paramètres de l'écran de veille » s'ouvre.
+2. Dans la liste, choisir **Photos**, puis cliquer sur **Paramètres…**.
+3. Cliquer sur **Parcourir**, déplier **Ce PC > Disque local (C:) > ProgramData > Diaporama**, sélectionner **FondsEcran**, puis **OK**.
+4. Cliquer sur **Enregistrer**, puis sur **OK**.
+5. **Windows + R**, taper `regedit`, Entrée (accepter la demande d'autorisation).
+6. Coller ce chemin dans la barre d'adresse en haut de l'Éditeur du Registre, puis Entrée :
+   `HKEY_CURRENT_USER\Software\Microsoft\Windows Photo Viewer\Slideshow\Screensaver`
+7. Double-cliquer sur **EncryptedPIDL** ; dans « Données de la valeur », faire **Ctrl + A** puis **Ctrl + C**. C'est la valeur de l'écran de veille.
+
+### Ensuite
+
+- Coller la valeur de la partie A dans l'élément **Fichiers .ini** de la GPO utilisateur (champ « Valeur de la propriété », [section 6.3](#63-préférence-fichiers-ini--le-dossier-du-fond-décran)).
+- Coller la valeur de la partie B dans l'élément **Registre** `EncryptedPIDL` ([section 6.2](#62-préférence-registre--le-rythme-du-fond-décran-et-le-dossier-de-lécran-de-veille)).
+
+Si PowerShell est disponible sur ce poste modèle, les scripts du dossier [`scripts/`](scripts/) font le réglage automatiquement ; il ne reste alors qu'à relever les valeurs (étapes A4-A5 et B5-B7).
 
 ---
 
